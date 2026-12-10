@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0b0e14">
+  <meta name="description" content="Библиотека персонажей Mobile Legends: Bang Bang">
+  <title>MLBB — Библиотека героев</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="bg-glow" aria-hidden="true"></div>
+
+  <header class="header">
+    <div class="container header-inner">
+      <a href="#" class="logo">
+        <span class="logo-icon">⚔</span>
+        <span class="logo-text">MLBB <span class="logo-accent">Codex</span></span>
+      </a>
+      <p class="header-sub" id="headerSub">Mobile Legends: Bang Bang — Герои</p>
+
+      <div class="auth-bar" id="authBar">
+        <div class="lang-switch" id="langSwitch">
+          <button type="button" class="lang-btn active" data-lang="ru">RU</button>
+          <button type="button" class="lang-btn" data-lang="en">EN</button>
+        </div>
+        <span id="userInfo" class="user-info hidden"></span>
+        <a href="admin.html" id="adminPanelLink" class="btn-gold hidden" style="text-decoration: none;">Админ-панель</a>
+        <button type="button" id="openAuthBtn" class="btn-outline">Войти / Регистрация</button>
+        <button type="button" id="logoutBtn" class="btn-outline hidden">Выйти</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="main">
+    <section class="hero-banner">
+      <div class="container">
+        <h1 class="hero-title" id="heroBannerTitle">Библиотека персонажей</h1>
+        <p class="hero-desc" id="heroBannerDesc">Выберите роль, линию или найдите героя по имени</p>
+        <div class="search-wrap">
+          <input type="search" id="searchInput" class="search-input" placeholder="Поиск героя..." autocomplete="off">
+          <span class="search-icon" aria-hidden="true">⌕</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="filters-section">
+      <div class="container">
+        <div class="filter-group">
+          <span class="filter-label" id="roleFilterLabel">Роль:</span>
+          <div class="filter-pills" id="roleFilters">
+            <button type="button" class="pill active" data-role="all" id="roleAllBtn">Все</button>
+            <button type="button" class="pill" data-role="Танк">Танк</button>
+            <button type="button" class="pill" data-role="Боец">Боец</button>
+            <button type="button" class="pill" data-role="Убийца">Убийца</button>
+            <button type="button" class="pill" data-role="Маг">Маг</button>
+            <button type="button" class="pill" data-role="Стрелок">Стрелок</button>
+            <button type="button" class="pill" data-role="Поддержка">Поддержка</button>
+          </div>
+        </div>
+        <div class="filter-group">
+          <span class="filter-label" id="laneFilterLabel">Линия:</span>
+          <div class="filter-pills" id="laneFilters">
+            <button type="button" class="pill active" data-lane="all" id="laneAllBtn">Все</button>
+            <button type="button" class="pill" data-lane="Золото">Золото</button>
+            <button type="button" class="pill" data-lane="Опыт">Опыт</button>
+            <button type="button" class="pill" data-lane="Мид">Мид</button>
+            <button type="button" class="pill" data-lane="Лес">Лес</button>
+            <button type="button" class="pill" data-lane="Роум">Роум</button>
+            <button type="button" class="pill pill-fav" data-lane="fav" id="favFilterBtn">★ Избранное</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="heroes-section">
+      <div class="container">
+        <div class="heroes-meta">
+          <span id="heroesCount">Загрузка героев из базы...</span>
+        </div>
+        <div class="heroes-grid" id="heroesGrid"></div>
+        <p class="empty-state" id="emptyState" hidden>По вашему запросу герои не найдены.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <p id="footerText">MLBB Codex — фанатский справочник по Mobile Legends: Bang Bang.</p>
+    </div>
+  </footer>
+
+  <!-- Модальное окно просмотра героя -->
+  <div class="modal-backdrop" id="modalBackdrop" aria-hidden="true">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <button type="button" class="modal-close" id="modalClose" aria-label="Закрыть">&times;</button>
+      <div class="modal-body" id="modalBody"></div>
+    </div>
+  </div>
+
+  <!-- Модальное окно Входа / Регистрации -->
+  <div class="modal-backdrop" id="authModal" aria-hidden="true">
+    <div class="modal modal-sm" role="dialog" aria-modal="true">
+      <button type="button" class="modal-close" id="closeAuthModal">&times;</button>
+      <div class="modal-body">
+        <div class="auth-tabs">
+          <button type="button" class="auth-tab active" id="tabLogin">Вход</button>
+          <button type="button" class="auth-tab" id="tabRegister">Регистрация</button>
+        </div>
+        <form id="authForm" class="custom-form">
+          <div class="form-group">
+            <label id="authLoginLabel">Email или логин</label>
+            <input type="text" id="authLoginInput" required placeholder="player@mlbb.ru или никнейм">
+          </div>
+          <div class="form-group hidden" id="registerUsernameGroup">
+            <label id="regUserLabel">Логин (имя пользователя) *</label>
+            <input type="text" id="authUsername" minlength="3" maxlength="20" placeholder="Например: GusionPro">
+          </div>
+          <div class="form-group">
+            <label id="authPassLabel">Пароль (минимум 6 символов)</label>
+            <div class="password-wrap">
+              <input type="password" id="authPassword" required minlength="6" placeholder="••••••">
+              <button type="button" class="toggle-pass" data-target="authPassword" title="Показать пароль">👁</button>
+            </div>
+          </div>
+          <div class="form-group hidden" id="confirmPasswordGroup">
+            <label id="authPassConfirmLabel">Повторите пароль</label>
+            <div class="password-wrap">
+              <input type="password" id="authPasswordConfirm" minlength="6" placeholder="••••••">
+              <button type="button" class="toggle-pass" data-target="authPasswordConfirm" title="Показать пароль">👁</button>
+            </div>
+          </div>
+          <p id="authError" class="form-error"></p>
+          <button type="submit" id="authSubmitBtn" class="btn-gold full-width">Войти</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" aria-live="polite"></div>
+
+  <script type="module" src="js/script.js"></script>
+</body>
+</html>

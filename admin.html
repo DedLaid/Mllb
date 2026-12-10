@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0b0e14">
+  <title>MLBB Codex — Админ-панель</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    .admin-layout {
+      display: grid !important;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+      align-items: start;
+    }
+    .admin-card {
+      background: #131823;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 16px;
+      padding: 24px;
+    }
+    .admin-card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 18px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      flex-wrap: wrap;
+    }
+    .admin-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      max-height: 680px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+    .admin-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: #1b2232;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 10px;
+      padding: 10px 14px;
+    }
+    .admin-item-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+    .admin-thumb {
+      width: 44px;
+      height: 44px;
+      border-radius: 8px;
+      object-fit: cover;
+      object-position: top center;
+      background: #0b0e14;
+      border: 1px solid rgba(201, 162, 39, 0.3);
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #c9a227;
+      font-weight: 700;
+    }
+    .admin-item-info {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .admin-item-info strong {
+      color: #f3f4f6;
+      font-size: 0.98rem;
+    }
+    .admin-item-info span {
+      color: #9ca3af;
+      font-size: 0.8rem;
+    }
+    .admin-item-actions {
+      display: flex;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .admin-item-actions .btn-edit,
+    .admin-item-actions .btn-delete {
+      padding: 6px 12px;
+    }
+    .bulk-box {
+      background: rgba(201, 162, 39, 0.07);
+      border: 1px dashed rgba(201, 162, 39, 0.4);
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 20px;
+    }
+    .bulk-actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 10px;
+    }
+    @media (max-width: 860px) {
+      .admin-layout {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="bg-glow" aria-hidden="true"></div>
+
+  <header class="header">
+    <div class="container header-inner">
+      <a href="index.html" class="logo">
+        <span class="logo-icon">⚔</span>
+        <span class="logo-text">MLBB <span class="logo-accent">Admin</span></span>
+      </a>
+      <div class="auth-bar">
+        <span id="adminUserInfo" class="user-info hidden"></span>
+        <a href="index.html" class="btn-outline">← На сайт</a>
+        <button type="button" id="adminLogoutBtn" class="btn-outline hidden">Выйти</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="main">
+    <section id="accessDeniedSection" class="hero-banner">
+      <div class="container">
+        <h1 class="hero-title" id="accessStatusTitle">Проверка прав доступа...</h1>
+        <p class="hero-desc" id="accessStatusDesc">Подождите секунду, проверяем ваш профиль администратора.</p>
+        <a href="index.html" class="btn-gold" style="display: inline-block; text-decoration: none;">Вернуться на главную</a>
+      </div>
+    </section>
+
+    <section id="adminWorkspace" class="heroes-section hidden" style="padding-top: 32px;">
+      <div class="container">
+        <!-- Блок массовой загрузки и русификации -->
+        <div class="bulk-box">
+          <strong style="color: var(--gold-light); font-size: 1rem;">Управление базой героев (Импорт и Русификация)</strong>
+          <p style="color: var(--text-muted); font-size: 0.85rem; margin-top: 4px;">
+            Загрузите всех героев из API или нажмите «Русифицировать всю базу», чтобы перевести имена, специализации, описания и навыки всех 133 героев на русский язык.
+          </p>
+          <div class="bulk-actions">
+            <button type="button" id="autoImportBtn" class="btn-gold">⚡ Загрузить всех героев + фото</button>
+            <button type="button" id="fixRolesLanesBtn" class="btn-outline" style="border-color: #22c55e; color: #86efac;">🎯 Исправить роли и линии из API</button>
+            <button type="button" id="translateAllBtn" class="btn-outline" style="border-color: var(--gold); color: var(--gold-light);">🇷🇺 Русифицировать всю базу</button>
+            <button type="button" id="fetchHdPostersBtn" class="btn-outline" style="border-color: #38bdf8; color: #7dd3fc;">🖼 Загрузить HD-портреты для карточек (Liquipedia)</button>
+            <label class="btn-outline" style="cursor: pointer; display: inline-flex; align-items: center;">
+              📂 Свой JSON
+              <input type="file" id="jsonFileInput" accept=".json" class="hidden">
+            </label>
+            <button type="button" id="clearAllBtn" class="btn-delete" style="padding: 8px 14px;">Очистить базу</button>
+          </div>
+          <p id="importProgress" style="color: var(--gold); font-size: 0.85rem; margin-top: 8px;"></p>
+        </div>
+
+        <div class="admin-layout">
+          <!-- Левая колонка: Форма добавления / редактирования -->
+          <div class="admin-card">
+            <div class="admin-card-head">
+              <h2 id="formHeading" class="modal-name" style="font-size: 1.4rem;">Добавить нового героя</h2>
+              <button type="button" id="cancelEditBtn" class="btn-outline hidden" style="padding: 4px 10px; font-size: 0.8rem;">Отмена</button>
+            </div>
+            <form id="adminHeroForm" class="custom-form">
+              <input type="hidden" id="editHeroId">
+              <div class="form-row">
+                <div class="form-group">
+                  <label>Имя героя *</label>
+                  <input type="text" id="heroName" required placeholder="Например: Гусьон">
+                </div>
+                <div class="form-group">
+                  <label>Титул *</label>
+                  <input type="text" id="heroTitle" required placeholder="Например: Святой клинок">
+                </div>
+              </div>
+              <div class="form-row">
+                <div class="form-group">
+                  <label>Роли * <span style="color:var(--text-muted);font-weight:400;font-size:0.8rem;">(Ctrl/Cmd — несколько)</span></label>
+                  <select id="heroRole" multiple size="6" required style="min-height:120px;">
+                    <option value="Танк">Танк</option>
+                    <option value="Боец">Боец</option>
+                    <option value="Убийца">Убийца</option>
+                    <option value="Маг">Маг</option>
+                    <option value="Стрелок">Стрелок</option>
+                    <option value="Поддержка">Поддержка</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label>Линии * <span style="color:var(--text-muted);font-weight:400;font-size:0.8rem;">(Ctrl/Cmd — несколько)</span></label>
+                  <select id="heroLane" multiple size="5" required style="min-height:100px;">
+                    <option value="Золото">Золото</option>
+                    <option value="Опыт">Опыт</option>
+                    <option value="Мид">Мид</option>
+                    <option value="Лес">Лес</option>
+                    <option value="Роум">Роум</option>
+                  </select>
+                </div>
+              </div>
+              <div class="form-row">
+                <div class="form-group">
+                  <label>Специализация</label>
+                  <input type="text" id="heroSpec" placeholder="Например: Взрыв / Погоня">
+                </div>
+                <div class="form-group">
+                  <label>Сложность (1-3)</label>
+                  <select id="heroDiff">
+                    <option value="1">1 — Лёгкая</option>
+                    <option value="2">2 — Средняя</option>
+                    <option value="3">3 — Сложная</option>
+                  </select>
+                </div>
+              </div>
+              <div class="form-group">
+                <label>Фото героя (ссылка URL или файл с ПК)</label>
+                <div class="form-group">
+     <label>Вертикальный HD-портрет для главной карточки (URL, необязательно)</label>
+     <input type="url" id="heroPosterImage" placeholder="https://liquipedia.net/commons/images/...">
+   </div>
+                <div style="display: flex; gap: 8px; align-items: center;">
+                  <input type="text" id="heroImage" placeholder="https://..." style="flex: 1;">
+                  <label class="btn-outline" style="cursor: pointer; white-space: nowrap; padding: 9px 12px; font-size: 0.85rem;">
+                    🖼 С файла
+                    <input type="file" id="heroImageFile" accept="image/*" class="hidden">
+                  </label>
+                </div>
+              </div>
+              <div class="form-group">
+                <label>Описание *</label>
+                <textarea id="heroDesc" rows="3" required placeholder="Краткая история и особенности героя..."></textarea>
+              </div>
+              <div class="form-group">
+                <label>Навыки (через запятую)</label>
+                <input type="text" id="heroSkills" placeholder="Пассивный: ..., 1-й: ..., 2-й: ..., Ульта: ...">
+              </div>
+              <button type="submit" id="saveHeroBtn" class="btn-gold full-width">Добавить в базу</button>
+            </form>
+          </div>
+
+          <!-- Правая колонка: Список всех героев в базе -->
+          <div class="admin-card">
+            <div class="admin-card-head">
+              <h2 class="modal-name" style="font-size: 1.4rem;">Герои в базе (<span id="adminTotalCount">0</span>)</h2>
+              <input type="search" id="adminSearch" class="search-input" placeholder="Быстрый поиск..." style="max-width: 210px; padding: 8px 12px; font-size: 0.85rem;">
+            </div>
+            <div id="adminHeroesList" class="admin-list"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast" aria-live="polite"></div>
+
+  <script type="module" src="js/admin.js"></script>
+</body>
+</html>
